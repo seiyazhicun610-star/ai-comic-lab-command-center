@@ -171,7 +171,7 @@ render();renderLogs();
 <script>
 (function(){
 const key='aicomiclab_post_ready_v1';
-const $=id=>document.getElementById('z1-'+id);
+const $=id=>document.getElementById(id.startsWith('z1-')?id:'z1-'+id);
 let products=[];
 let editing=-1;
 
