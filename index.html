@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>AI COMIC LAB | COMMAND CENTER</title>
+<style>
+:root{--bg:#090d18;--panel:#111a2b;--panel2:#162238;--line:#263653;--text:#eef4ff;--muted:#9aabc5;--blue:#55b8ff;--cyan:#69f0e1;--green:#69d6a3;--amber:#f5c66b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#152b49 0,transparent 35%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:22px 18px 16px;border-bottom:1px solid var(--line);background:#090d18d9;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-size:12px;letter-spacing:3px;color:var(--cyan);font-weight:800}.headrow{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:23px;margin:5px 0 0;letter-spacing:1px}.status{font-size:11px;color:var(--green);border:1px solid #326d61;padding:6px 9px;border-radius:30px}
+main{max-width:1100px;margin:auto;padding:18px}.hero{padding:20px;border:1px solid #2a4568;border-radius:18px;background:linear-gradient(120deg,#142642,#101a2b 65%,#132b38);box-shadow:0 16px 40px #0004}
+.eyebrow{font-size:11px;color:var(--cyan);letter-spacing:2px}.hero h2{font-size:25px;margin:8px 0}.hero p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0}.stat,.panel,.employee{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:25px;display:block;margin-top:5px}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:24px 0 11px}.section-title h3{font-size:16px;margin:0}.hint{color:var(--muted);font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.employee{min-height:125px}.employee .num{font-size:10px;color:var(--cyan);letter-spacing:1px}.employee h4{margin:7px 0 4px;font-size:14px}.employee p{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+.panel{margin-top:12px}.panel h3{font-size:15px;margin:0 0 12px}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:11px;color:var(--muted)}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;background:#0b1322;color:var(--text);padding:11px;font:inherit;font-size:13px}textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:9px;padding:11px 14px;background:linear-gradient(90deg,#238de0,#36c7c5);color:#06101b;font-weight:800;font-size:12px;cursor:pointer}.secondary{background:#1c2a40;color:var(--text);border:1px solid var(--line)}.danger{background:#40202b;color:#ffd9df;border:1px solid #71394a}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.task{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task strong{font-size:13px}.task small{display:block;color:var(--muted);margin-top:4px;font-size:11px}.pill{font-size:10px;padding:5px 8px;border-radius:20px;background:#20334d;color:#b8dfff;white-space:nowrap}
+.notice{border-left:3px solid var(--amber);padding:9px 12px;background:#241f16;color:#ead9b6;font-size:11px;line-height:1.7;border-radius:5px;margin-top:14px}
+footer{text-align:center;color:#71839d;font-size:10px;padding:25px 10px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr)}h1{font-size:19px}.hero h2{font-size:21px}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.headrow{align-items:flex-start}.status{font-size:9px}}
+</style>
+</head>
+<body>
+<header><div class="headrow"><div><div class="brand">AI COMIC LAB</div><h1>COMMAND CENTER</h1></div><div class="status">● SYSTEM READY</div></div></header>
+<main>
+<section class="hero"><div class="eyebrow">CREATIVE COMMERCE OPERATING SYSTEM</div><h2>漫画で、商品の魅力を届ける。</h2><p>商品リサーチから漫画制作、販促文章、品質確認まで。6つの担当機能を一つの画面で管理する社内ダッシュボードです。</p></section>
+<section class="stats">
+<div class="stat"><span>AI担当部門</span><strong>06</strong></div>
+<div class="stat"><span>登録商品</span><strong id="productCount">00</strong></div>
+<div class="stat"><span>制作案件</span><strong id="taskCount">00</strong></div>
+<div class="stat"><span>代表確認待ち</span><strong id="approvalCount">00</strong></div>
+</section>
+<div class="section-title"><h3>AI TEAM / 6 FUNCTIONS</h3><span class="hint">代表 → 統括 → 各担当</span></div>
+<section class="grid">
+<div class="employee"><div class="num">01 / DIRECTOR</div><h4>統括ディレクター</h4><p>全体進行・担当割り当て・代表への報告</p></div>
+<div class="employee"><div class="num">02 / RESEARCH</div><h4>商品リサーチ</h4><p>商品調査・需要・特徴・注意点の整理</p></div>
+<div class="employee"><div class="num">03 / STORY</div><h4>漫画企画・脚本</h4><p>悩みの発見・4コマ構成・差別化</p></div>
+<div class="employee"><div class="num">04 / ART</div><h4>漫画画像制作</h4><p>既存デザイン継承・4枚の画像制作</p></div>
+<div class="employee"><div class="num">05 / MARKETING</div><h4>販促・文章制作</h4><p>Threads投稿文・楽天ROOM紹介文</p></div>
+<div class="employee"><div class="num">06 / QUALITY</div><h4>品質・分析</h4><p>事実確認・品質検査・投稿後分析</p></div>
+</section>
+<div class="section-title"><h3>PROJECT DESK / 案件登録</h3><span class="hint">この端末内に保存</span></div>
+<section class="panel">
+<h3>新しい商品・制作案件を登録</h3>
+<div class="field"><label for="product">商品名</label><input id="product" placeholder="例：時短につながるキッチン用品"></div>
+<div class="field"><label for="category">商品ジャンル</label><select id="category"><option>キッチン・料理</option><option>掃除・洗濯</option><option>収納・整理</option><option>節約・便利グッズ</option><option>その他</option></select></div>
+<div class="field"><label for="memo">調査メモ・解決したい悩み</label><textarea id="memo" placeholder="商品の特徴や、読者が抱えている悩みなど"></textarea></div>
+<div class="actions"><button id="add">案件を登録</button><button class="secondary" id="export">データを書き出す</button></div>
+</section>
+<section class="panel"><h3>案件一覧</h3><div id="tasks"><div class="hint">まだ案件は登録されていません。</div></div></section>
+<div class="notice">重要：この試作版は案件情報を利用中のブラウザ内に保存する管理画面です。6人のAI担当が自動で常時稼働する機能、Threads・楽天ROOMへの自動投稿、売上データの自動取得はまだ接続されていません。公開・投稿・購入などの外部操作は代表の確認を経て行ってください。</div>
+</main>
+<footer>AI COMIC LAB · COMMAND CENTER · PROTOTYPE 01</footer>
+<script>
+const KEY='aicomiclabsystem_v1';
+let items=[];try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){items=[]}
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(items));render()}
+function render(){
+ $('productCount').textContent=String(items.length).padStart(2,'0');
+ $('taskCount').textContent=String(items.length).padStart(2,'0');
+ $('approvalCount').textContent=String(items.filter(x=>x.status==='代表確認待ち').length).padStart(2,'0');
+ const host=$('tasks');
+ if(!items.length){host.innerHTML='<div class="hint">まだ案件は登録されていません。</div>';return}
+ host.innerHTML=items.map((x,i)=>`<div class="task"><div><strong>${escapeHtml(x.name)}</strong><small>${escapeHtml(x.category)} · ${escapeHtml(x.memo||'メモなし')} · ${x.date}</small><div style="margin-top:8px"><select aria-label="案件ステータス" data-status="${i}"><option ${x.status==='リサーチ前'?'selected':''}>リサーチ前</option><option ${x.status==='制作中'?'selected':''}>制作中</option><option ${x.status==='品質確認中'?'selected':''}>品質確認中</option><option ${x.status==='代表確認待ち'?'selected':''}>代表確認待ち</option><option ${x.status==='投稿済み'?'selected':''}>投稿済み</option></select></div></div><button class="danger" data-delete="${i}">削除</button></div>`).join('');
+ host.querySelectorAll('[data-status]').forEach(el=>el.addEventListener('change',e=>{items[+e.target.dataset.status].status=e.target.value;save()}));
+ host.querySelectorAll('[data-delete]').forEach(el=>el.addEventListener('click',e=>{const i=+e.target.dataset.delete;items.splice(i,1);save()}));
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('add').addEventListener('click',()=>{const name=$('product').value.trim();if(!name){alert('商品名を入力してください。');return}items.unshift({name,category:$('category').value,memo:$('memo').value.trim(),status:'リサーチ前',date:new Date().toLocaleDateString('ja-JP')});$('product').value='';$('memo').value='';save()});
+$('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ai-comic-lab-projects.json';a.click();URL.revokeObjectURL(a.href)});
+render();
+</script>
+</body>
+</html>
