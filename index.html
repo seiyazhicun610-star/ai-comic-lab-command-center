@@ -104,5 +104,184 @@ const selector=document.createElement('div');selector.className='field';selector
 $('employees').parentNode.insertBefore(selector,$('employees').nextSibling);
 render();renderLogs();
 </script>
+
+<style>
+#z1-manager{margin:30px 0;padding:20px;background:#0d1525;color:#eef4ff;border:1px solid #334766;border-radius:16px;font-family:Arial,sans-serif}
+#z1-manager h2{color:#78baff}
+#z1-manager input,#z1-manager textarea,#z1-manager select{box-sizing:border-box;width:100%;margin:6px 0 14px;padding:12px;background:#17243a;color:#fff;border:1px solid #405574;border-radius:8px}
+#z1-manager textarea{min-height:90px}
+#z1-manager button{padding:10px 14px;margin:4px;background:#2468ad;color:white;border:0;border-radius:8px;font-weight:bold}
+#z1-manager .z1-card{margin-top:16px;padding:15px;background:#17243a;border:1px solid #405574;border-radius:12px}
+#z1-manager .z1-images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#z1-manager .z1-images img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:#0b1020}
+#z1-manager label{display:block;color:#a9c9ee;font-size:14px}
+#z1-manager .z1-muted{color:#aab9ce;font-size:13px}
+</style>
+
+<section id="z1-manager">
+<h2>AI COMIC LAB｜PRODUCT MANAGER</h2>
+<p class="z1-muted">商品投稿パッケージ管理システム</p>
+<p>登録商品：<strong id="z1-count">0 / 10</strong></p>
+
+<h3>商品パッケージ登録・編集</h3>
+
+<label>商品名</label>
+<input id="z1-name" placeholder="例：便利なキッチン用品">
+
+<label>商品リサーチ・特徴</label>
+<textarea id="z1-research" placeholder="商品の特徴・確認できた情報・注意点"></textarea>
+
+<label>Threads投稿文</label>
+<textarea id="z1-threads" placeholder="Threadsに投稿する文章"></textarea>
+
+<label>楽天ROOM紹介文</label>
+<textarea id="z1-room" placeholder="楽天ROOMに掲載する文章"></textarea>
+
+<label>商品リンク</label>
+<input id="z1-link" type="url" placeholder="https://...">
+
+<h3>漫画画像4枚</h3>
+<p class="z1-muted">画像ごとのURLを入力してください。画像はそれぞれ独立して表示されます。</p>
+<label>1枚目の画像URL</label><input id="z1-img1" type="url">
+<label>2枚目の画像URL</label><input id="z1-img2" type="url">
+<label>3枚目の画像URL</label><input id="z1-img3" type="url">
+<label>4枚目の画像URL</label><input id="z1-img4" type="url">
+
+<label>品質評価</label>
+<select id="z1-grade">
+<option value="未評価">未評価</option>
+<option value="A">A</option>
+<option value="B">B</option>
+<option value="C">C</option>
+<option value="D">D</option>
+<option value="E">E</option>
+</select>
+
+<label>品質検査結果・修正事項</label>
+<textarea id="z1-qc" placeholder="商品情報、リンク、文章、画像などの確認結果"></textarea>
+
+<button id="z1-save">商品を保存</button>
+<button id="z1-clear" type="button">入力をクリア</button>
+
+<hr>
+<h3>登録済み商品一覧</h3>
+<div id="z1-list"></div>
+</section>
+
+<script>
+(function(){
+const key='aicomiclab_post_ready_v1';
+const $=id=>document.getElementById('z1-'+id);
+let products=[];
+let editing=-1;
+
+try{products=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(products))products=[];}catch(e){products=[];}
+
+function esc(s){
+return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function safeUrl(s){
+try{const u=new URL(s);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch(e){return '';}
+}
+function val(id){return $(id).value.trim();}
+function fields(){
+return {
+name:val('name'),research:val('research'),
+threads:val('threads'),room:val('room'),
+link:safeUrl(val('link')),
+images:[1,2,3,4].map(n=>safeUrl(val('img'+n))),
+grade:val('grade'),qc:val('qc'),
+updated:new Date().toLocaleString('ja-JP')
+};
+}
+function clear(){
+['name','research','threads','room','link','img1','img2','img3','img4','qc'].forEach(id=>$(id).value='');
+$('grade').value='未評価';
+editing=-1;
+$('z1-save').textContent='商品を保存';
+}
+function save(){
+const p=fields();
+if(!p.name){alert('商品名を入力してください');return;}
+if(editing<0&&products.length>=10){alert('登録上限は10商品です。');return;}
+if(editing>=0)products[editing]=p;else products.push(p);
+localStorage.setItem(key,JSON.stringify(products));
+clear();render();
+}
+function copy(text){
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(()=>alert('コピーしました')).catch(()=>fallback(text));
+}else fallback(text);
+}
+function fallback(text){
+const t=document.createElement('textarea');
+t.value=text;document.body.appendChild(t);t.select();
+try{document.execCommand('copy');alert('コピーしました');}catch(e){alert('コピーできませんでした');}
+t.remove();
+}
+function allText(p){
+return [
+'商品名：'+p.name,
+'リサーチ：'+p.research,
+'Threads投稿文：\n'+p.threads,
+'楽天ROOM紹介文：\n'+p.room,
+'商品リンク：'+p.link,
+'品質評価：'+p.grade,
+'検査結果：'+p.qc
+].join('\n\n');
+}
+function edit(i){
+const p=products[i];editing=i;
+$('name').value=p.name||'';
+$('research').value=p.research||'';
+$('threads').value=p.threads||'';
+$('room').value=p.room||'';
+$('link').value=p.link||'';
+[1,2,3,4].forEach(n=>$('img'+n).value=(p.images||[])[n-1]||'');
+$('grade').value=p.grade||'未評価';
+$('qc').value=p.qc||'';
+$('z1-save').textContent='変更を保存';
+$('name').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function remove(i){
+if(!confirm('この商品を削除しますか？'))return;
+products.splice(i,1);
+localStorage.setItem(key,JSON.stringify(products));render();
+}
+function render(){
+$('count').textContent=products.length+' / 10';
+$('list').innerHTML=products.map((p,i)=>{
+const imgs=(p.images||[]).map((u,n)=>u?
+'<div><img src="'+esc(u)+'" alt="漫画'+(n+1)+'枚目"><small>'+(n+1)+'枚目</small></div>':
+'<div><div style="aspect-ratio:3/4;background:#0b1020;border-radius:8px;display:grid;place-items:center;color:#899">画像未登録</div><small>'+(n+1)+'枚目</small></div>').join('');
+return '<article class="z1-card"><h3>No.'+String(i+1).padStart(3,'0')+'｜'+esc(p.name)+'</h3>'+
+'<p>品質評価：<strong>'+esc(p.grade)+'</strong></p>'+
+'<p class="z1-muted">更新：'+esc(p.updated)+'</p>'+
+'<div class="z1-images">'+imgs+'</div>'+
+'<p><strong>Threads投稿文</strong></p><p>'+esc(p.threads).replace(/\n/g,'<br>')+'</p>'+
+'<button data-copy="threads" data-i="'+i+'">Threadsをコピー</button>'+
+'<p><strong>楽天ROOM紹介文</strong></p><p>'+esc(p.room).replace(/\n/g,'<br>')+'</p>'+
+'<button data-copy="room" data-i="'+i+'">ROOMをコピー</button>'+
+'<p><strong>リサーチ・検査結果</strong></p><p>'+esc(p.research).replace(/\n/g,'<br>')+'</p><p>'+esc(p.qc).replace(/\n/g,'<br>')+'</p>'+
+(p.link?'<p><a style="color:#82c5ff" href="'+esc(p.link)+'" target="_blank" rel="noopener">商品リンクを開く</a></p>':'')+
+'<button data-copy="all" data-i="'+i+'">この商品の全文章をコピー</button>'+
+'<button data-edit="'+i+'">編集</button><button data-delete="'+i+'">削除</button></article>';
+}).join('')||'<p class="z1-muted">まだ商品は登録されていません。</p>';
+}
+$('save').addEventListener('click',save);
+$('clear').addEventListener('click',clear);
+$('list').addEventListener('click',e=>{
+const b=e.target.closest('button');if(!b)return;
+const i=Number(b.dataset.i);
+if(b.dataset.copy){
+const p=products[i];if(!p)return;
+copy(b.dataset.copy==='all'?allText(p):p[b.dataset.copy]||'');
+}
+if(b.dataset.edit!==undefined)edit(Number(b.dataset.edit));
+if(b.dataset.delete!==undefined)remove(Number(b.dataset.delete));
+});
+render();
+})();
+</script>
 </body>
 </html>
